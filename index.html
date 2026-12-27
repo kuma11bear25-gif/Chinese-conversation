@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#b23a2f">
+  <title>中国語会話トレーニング</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>中国語会話トレーニング</h1>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="listen" role="tab">🎧 リスニング</button>
+      <button class="tab" data-view="quiz" role="tab">✍️ 翻訳クイズ</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ===== リスニング ===== -->
+    <section id="view-listen" class="view active">
+      <div class="panel">
+        <div class="row">
+          <button id="prevDlg" class="icon-btn" aria-label="前の会話">◀</button>
+          <select id="dlgSelect" aria-label="会話を選択"></select>
+          <button id="nextDlg" class="icon-btn" aria-label="次の会話">▶</button>
+        </div>
+
+        <div class="row play-row">
+          <button id="playAll" class="primary big">▶ 通しで再生</button>
+          <button id="stopAll" class="secondary big" disabled>■ 停止</button>
+        </div>
+
+        <div class="settings">
+          <label>速度
+            <select id="rate">
+              <option value="0.6">0.6×（ゆっくり）</option>
+              <option value="0.8" selected>0.8×</option>
+              <option value="1">1.0×（標準）</option>
+              <option value="1.2">1.2×</option>
+            </select>
+          </label>
+          <label>各文の回数
+            <select id="repeat">
+              <option value="1" selected>1回</option>
+              <option value="2">2回</option>
+              <option value="3">3回</option>
+            </select>
+          </label>
+          <label>文の間隔
+            <select id="gap">
+              <option value="600">短い</option>
+              <option value="1500" selected>普通</option>
+              <option value="3000">長い（シャドーイング用）</option>
+              <option value="5000">とても長い（リピート用）</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="autoNext"> 次の会話へ続けて再生</label>
+        </div>
+
+        <div class="toggles">
+          <label class="check"><input type="checkbox" id="showZh"> 中国語を表示</label>
+          <label class="check"><input type="checkbox" id="showJa"> 日本語訳を表示</label>
+        </div>
+        <p class="hint">隠れている文はタップすると一時的に表示されます。まずは文字を見ずに聞き取ってみましょう。</p>
+      </div>
+
+      <ol id="lines" class="lines"></ol>
+    </section>
+
+    <!-- ===== 翻訳クイズ ===== -->
+    <section id="view-quiz" class="view">
+      <!-- 設定 -->
+      <div id="quizSetup" class="panel">
+        <h2>出題設定</h2>
+        <fieldset>
+          <legend>問題の方向</legend>
+          <label class="radio"><input type="radio" name="dir" value="ja2zh" checked> 日本語 → 中国語</label>
+          <label class="radio"><input type="radio" name="dir" value="zh2ja"> 中国語 → 日本語</label>
+        </fieldset>
+        <label id="audioOnlyWrap" class="check hidden"><input type="checkbox" id="audioOnly"> 音声だけで出題する（聞き取り問題）</label>
+
+        <label class="block">出題範囲
+          <select id="scope"></select>
+        </label>
+        <label class="block">出題数
+          <select id="count">
+            <option value="10">10問</option>
+            <option value="20" selected>20問</option>
+            <option value="50">50問</option>
+            <option value="0">すべて</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="shuffle" checked> ランダムな順番で出題</label>
+
+        <button id="startQuiz" class="primary big full">スタート</button>
+        <p id="weakInfo" class="hint"></p>
+      </div>
+
+      <!-- 問題 -->
+      <div id="quizCard" class="panel hidden">
+        <div class="quiz-top">
+          <span id="qProgress"></span>
+          <span id="qScore"></span>
+          <button id="quitQuiz" class="link-btn">終了</button>
+        </div>
+        <div class="progress"><div id="qBar"></div></div>
+        <p id="qSource" class="source"></p>
+
+        <div class="prompt-box">
+          <p id="qLabel" class="q-label"></p>
+          <p id="qPrompt" class="q-prompt"></p>
+          <button id="qPlay" class="secondary hidden">🔊 もう一度聞く</button>
+        </div>
+
+        <div id="answerArea">
+          <textarea id="qInput" rows="2" placeholder="答えを入力（入力しなくても「答えを見る」で確認できます）"></textarea>
+          <div class="row">
+            <button id="qMic" class="secondary hidden">🎤 話して答える</button>
+            <button id="qReveal" class="primary grow">答えを見る</button>
+          </div>
+        </div>
+
+        <div id="qResult" class="hidden">
+          <div id="qJudge" class="judge hidden"></div>
+          <div class="answer-box">
+            <p class="q-label">正解</p>
+            <p id="qAnswer" class="q-answer"></p>
+            <p id="qAnswerSub" class="q-sub"></p>
+            <button id="qPlayAnswer" class="secondary">🔊 中国語を聞く</button>
+          </div>
+          <p class="hint center">自分で採点してください</p>
+          <div class="row">
+            <button id="qWrong" class="ng big grow">× できなかった</button>
+            <button id="qRight" class="ok big grow">○ できた</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 結果 -->
+      <div id="quizDone" class="panel hidden">
+        <h2>結果</h2>
+        <p id="doneScore" class="done-score"></p>
+        <div id="doneWrongWrap">
+          <h3>できなかった問題</h3>
+          <ul id="doneWrong" class="wrong-list"></ul>
+        </div>
+        <div class="row">
+          <button id="retryWrong" class="primary grow">できなかった問題をもう一度</button>
+        </div>
+        <div class="row">
+          <button id="backSetup" class="secondary grow">設定に戻る</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <p id="ttsWarning" class="warning hidden">
+    このブラウザでは中国語の音声が見つかりませんでした。端末の設定で中国語（普通話）の音声を追加するか、Chrome / Safari でお試しください。
+  </p>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
