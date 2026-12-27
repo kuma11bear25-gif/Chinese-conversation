@@ -67,6 +67,8 @@ main { max-width: 720px; margin: 0 auto; padding: 12px 12px 48px; }
 
 .row { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
 .grow { flex: 1; }
+.row.wrap { flex-wrap: wrap; }
+.prompt-box .row { margin: 0; }
 
 select, textarea {
   font: inherit;
@@ -150,6 +152,7 @@ input[type=checkbox], input[type=radio] { width: 18px; height: 18px; accent-colo
 
 .line-body { flex: 1; min-width: 0; }
 .zh { font-size: 1.3rem; margin: 0; font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+.py { font-size: .95rem; color: var(--red-dark); margin: 2px 0 0; letter-spacing: .01em; }
 .ja { font-size: .92rem; color: var(--muted); margin: 2px 0 0; }
 .masked { filter: blur(7px); user-select: none; cursor: pointer; }
 .peek .masked { filter: none; }

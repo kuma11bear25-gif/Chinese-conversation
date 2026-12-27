@@ -96,7 +96,7 @@ DIALOGUES.forEach((d, i) => {
 });
 
 // 設定の復元
-const persisted = ["rate", "repeat", "gap", "autoNext", "showZh", "showJa"];
+const persisted = ["rate", "repeat", "gap", "autoNext", "showZh", "showPy", "showJa"];
 persisted.forEach((id) => {
   const el = $(id);
   const v = store.data.settings[id];
@@ -106,7 +106,7 @@ persisted.forEach((id) => {
   el.addEventListener("change", () => {
     store.data.settings[id] = el.type === "checkbox" ? el.checked : el.value;
     store.save();
-    if (id === "showZh" || id === "showJa") renderLines();
+    if (id.startsWith("show")) renderLines();
   });
 });
 dlgSelect.value = store.data.settings.dlg || 0;
@@ -117,6 +117,7 @@ function renderLines() {
   const d = DIALOGUES[currentDlg()];
   const showZh = $("showZh").checked;
   const showJa = $("showJa").checked;
+  const showPy = $("showPy").checked;
   const ol = $("lines");
   ol.innerHTML = "";
   d.lines.forEach((line, i) => {
@@ -128,10 +129,12 @@ function renderLines() {
       <div class="speaker">${sp}</div>
       <div class="line-body">
         <p class="zh ${showZh ? "" : "masked"}"></p>
+        <p class="py ${showPy ? "" : "masked"}"></p>
         <p class="ja ${showJa ? "" : "masked"}"></p>
       </div>
       <button class="say" aria-label="この文を再生">🔊</button>`;
     li.querySelector(".zh").textContent = line.zh;
+    li.querySelector(".py").textContent = line.py;
     li.querySelector(".ja").textContent = line.ja;
     li.querySelector(".line-body").addEventListener("click", () => li.classList.toggle("peek"));
     li.querySelector(".say").addEventListener("click", async () => {
@@ -317,6 +320,9 @@ function showQuestion() {
   $("qSource").textContent = `会話${it.di + 1}「${DIALOGUES[it.di].title}」 ${it.li + 1}文目`;
 
   const prompt = $("qPrompt");
+  $("qPromptPy").textContent = it.py;
+  $("qPromptPy").classList.add("hidden");
+  $("qPyHint").classList.toggle("hidden", quiz.dir !== "zh2ja");
   if (quiz.dir === "ja2zh") {
     $("qLabel").textContent = "中国語に訳してください";
     prompt.textContent = it.ja;
@@ -375,6 +381,7 @@ function reveal() {
   if (quiz.dir === "ja2zh") {
     $("qAnswer").textContent = it.zh;
     $("qAnswer").className = "q-answer zh-text";
+    $("qAnswerPy").textContent = it.py;
     $("qAnswerSub").textContent = it.ja;
     if (userRaw) {
       const u = normalize(userRaw), a = normalize(it.zh);
@@ -397,7 +404,8 @@ function reveal() {
   } else {
     $("qAnswer").textContent = it.ja;
     $("qAnswer").className = "q-answer";
-    $("qAnswerSub").textContent = it.zh;
+    $("qAnswerPy").textContent = "";
+    $("qAnswerSub").textContent = `${it.zh}　${it.py}`;
     if (userRaw) {
       judge.classList.remove("hidden");
       judge.className = "judge";
@@ -435,8 +443,9 @@ function finishQuiz() {
   ul.innerHTML = "";
   quiz.wrong.forEach((it) => {
     const li = document.createElement("li");
-    li.innerHTML = `<p class="zh"></p><p class="ja"></p>`;
+    li.innerHTML = `<p class="zh"></p><p class="py"></p><p class="ja"></p>`;
     li.querySelector(".zh").textContent = it.zh;
+    li.querySelector(".py").textContent = it.py;
     li.querySelector(".ja").textContent = it.ja;
     li.addEventListener("click", () => { tts.stop(); tts.speak(speechText(it), { rate: Number($("rate").value) }); });
     ul.appendChild(li);
@@ -451,6 +460,7 @@ $("qInput").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); reveal(); }
 });
 $("qPlay").addEventListener("click", playQuestionAudio);
+$("qPyHint").addEventListener("click", () => $("qPromptPy").classList.toggle("hidden"));
 $("qPlayAnswer").addEventListener("click", playQuestionAudio);
 $("qRight").addEventListener("click", () => grade(true));
 $("qWrong").addEventListener("click", () => grade(false));

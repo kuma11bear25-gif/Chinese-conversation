@@ -61,6 +61,7 @@
 
         <div class="toggles">
           <label class="check"><input type="checkbox" id="showZh"> 中国語を表示</label>
+          <label class="check"><input type="checkbox" id="showPy"> ピンインを表示</label>
           <label class="check"><input type="checkbox" id="showJa"> 日本語訳を表示</label>
         </div>
         <p class="hint">隠れている文はタップすると一時的に表示されます。まずは文字を見ずに聞き取ってみましょう。</p>
@@ -111,7 +112,11 @@
         <div class="prompt-box">
           <p id="qLabel" class="q-label"></p>
           <p id="qPrompt" class="q-prompt"></p>
-          <button id="qPlay" class="secondary hidden">🔊 もう一度聞く</button>
+          <p id="qPromptPy" class="py hidden"></p>
+          <div class="row wrap">
+            <button id="qPlay" class="secondary hidden">🔊 もう一度聞く</button>
+            <button id="qPyHint" class="secondary hidden">ピンインのヒント</button>
+          </div>
         </div>
 
         <div id="answerArea">
@@ -127,6 +132,7 @@
           <div class="answer-box">
             <p class="q-label">正解</p>
             <p id="qAnswer" class="q-answer"></p>
+          <p id="qAnswerPy" class="py"></p>
             <p id="qAnswerSub" class="q-sub"></p>
             <button id="qPlayAnswer" class="secondary">🔊 中国語を聞く</button>
           </div>
