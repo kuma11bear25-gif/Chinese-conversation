@@ -294,7 +294,7 @@ $("startQuiz").addEventListener("click", () => {
     pool = ALL_ITEMS.filter((it) => it.di >= s && it.di < s + 10);
   } else pool = ALL_ITEMS.filter((it) => it.di === Number(scope.slice(4)));
 
-  if (!pool.length) { alert("出題できる文がありません。"); return; }
+  if (!pool.length) { $("weakInfo").textContent = "⚠ この範囲には出題できる文がありません。"; return; }
   if ($("shuffle").checked) pool = shuffle(pool);
   const n = Number($("count").value);
   if (n > 0) pool = pool.slice(0, n);
@@ -336,7 +336,7 @@ function showQuestion() {
   }
 
   $("qInput").value = "";
-  $("qMic").classList.toggle("hidden", !(recognition && quiz.dir === "ja2zh"));
+  $("qMic").classList.toggle("hidden", !(recognition && !micBlocked && quiz.dir === "ja2zh"));
   $("answerArea").classList.remove("hidden");
   $("qResult").classList.add("hidden");
 }
@@ -469,6 +469,7 @@ $("backSetup").addEventListener("click", () => { showQuizPanel("quizSetup"); upd
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null;
 let listening = false;
+let micBlocked = false;
 if (SR) {
   recognition = new SR();
   recognition.lang = "zh-CN";
@@ -481,7 +482,11 @@ if (SR) {
   };
   recognition.onend = () => { listening = false; $("qMic").textContent = "🎤 話して答える"; };
   recognition.onerror = (e) => {
-    if (e.error === "not-allowed") alert("マイクの使用が許可されていません。ブラウザの設定を確認してください。");
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      $("qMic").classList.add("hidden");
+      micBlocked = true;
+      $("qInput").placeholder = "マイクが使えないため、文字で入力してください";
+    }
   };
 }
 function stopRecognition() { if (recognition && listening) recognition.stop(); }
