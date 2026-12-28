@@ -74,129 +74,90 @@ if ("speechSynthesis" in window) {
 
 const speechText = (line) => line.tts || line.zh;
 
-/* ================= タブ ================= */
-document.querySelectorAll(".tab").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    tts.stop();
-    document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === btn));
-    document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + btn.dataset.view));
-    if (btn.dataset.view === "quiz") updateWeakInfo();
-  });
-});
-
-/* ================= リスニング（YouTubeへのリンク） ================= */
+/* ================= 会話の選択（上部） ================= */
 const dlgSelect = $("dlgSelect");
 DIALOGUES.forEach((d, i) => {
   const o = document.createElement("option");
   o.value = i;
-  o.textContent = `${i + 1}. ${d.title}`;
+  o.textContent = `${i + 1}話 ${d.title}`;
   dlgSelect.appendChild(o);
-});
-
-// 設定の復元
-const persisted = ["rate", "showZh", "showPy", "showJa"];
-persisted.forEach((id) => {
-  const el = $(id);
-  const v = store.data.settings[id];
-  if (v !== undefined) {
-    if (el.type === "checkbox") el.checked = v; else el.value = v;
-  }
-  el.addEventListener("change", () => {
-    store.data.settings[id] = el.type === "checkbox" ? el.checked : el.value;
-    store.save();
-    if (id.startsWith("show")) renderLines();
-  });
 });
 dlgSelect.value = Math.min(Number(store.data.settings.dlg) || 0, DIALOGUES.length - 1);
 
 function currentDlg() { return Number(dlgSelect.value); }
 
-function renderLines() {
-  const d = DIALOGUES[currentDlg()];
-  const showZh = $("showZh").checked;
-  const showJa = $("showJa").checked;
-  const showPy = $("showPy").checked;
-  const ol = $("lines");
-  ol.innerHTML = "";
-  d.lines.forEach((line, i) => {
-    const li = document.createElement("li");
-    const sp = i % 2 === 0 ? "A" : "B";
-    li.className = "line " + sp;
-    li.innerHTML = `
-      <div class="speaker">${sp}</div>
-      <div class="line-body">
-        <p class="zh ${showZh ? "" : "masked"}"></p>
-        <p class="py ${showPy ? "" : "masked"}"></p>
-        <p class="ja ${showJa ? "" : "masked"}"></p>
-      </div>`;
-    li.querySelector(".zh").textContent = line.zh;
-    li.querySelector(".py").textContent = line.py;
-    li.querySelector(".ja").textContent = line.ja;
-    li.querySelector(".line-body").addEventListener("click", () => li.classList.toggle("peek"));
-    ol.appendChild(li);
-  });
-  $("ytLink").href = `https://www.youtube.com/watch?v=${VIDEO_ID}&t=${d.start}s`;
-}
-
 function selectDlg(i) {
   dlgSelect.value = (i + DIALOGUES.length) % DIALOGUES.length;
   store.data.settings.dlg = dlgSelect.value;
   store.save();
-  renderLines();
+  $("dlgTitle").textContent = DIALOGUES[currentDlg()].title;
+  $("ytLink").href = `https://www.youtube.com/watch?v=${VIDEO_ID}&t=${DIALOGUES[currentDlg()].start}s`;
+  updateSetupInfo();
 }
 
 dlgSelect.addEventListener("change", () => selectDlg(currentDlg()));
 $("prevDlg").addEventListener("click", () => selectDlg(currentDlg() - 1));
 $("nextDlg").addEventListener("click", () => selectDlg(currentDlg() + 1));
 
-renderLines();
+function lockDlg(on) {
+  ["dlgSelect", "prevDlg", "nextDlg"].forEach((id) => ($(id).disabled = on));
+}
 
 /* ================= 翻訳クイズ ================= */
 const ALL_ITEMS = [];
 DIALOGUES.forEach((d, di) => d.lines.forEach((l, li) => ALL_ITEMS.push({ key: `${di}-${li}`, di, li, ...l })));
-const itemByKey = Object.fromEntries(ALL_ITEMS.map((it) => [it.key, it]));
 
-const scopeSel = $("scope");
-function buildScopeOptions() {
-  const keep = scopeSel.value;
-  scopeSel.innerHTML = "";
-  const add = (v, t) => { const o = document.createElement("option"); o.value = v; o.textContent = t; scopeSel.appendChild(o); };
-  add("all", `すべての会話（${ALL_ITEMS.length}文）`);
-  add("weak", `苦手な文だけ（${store.data.weak[getDir()].length}文）`);
-  for (let s = 0; s < DIALOGUES.length; s += 10) add(`range-${s}`, `会話 ${s + 1}〜${Math.min(s + 10, DIALOGUES.length)}`);
-  DIALOGUES.forEach((d, i) => add(`dlg-${i}`, `${i + 1}. ${d.title}`));
-  if ([...scopeSel.options].some((o) => o.value === keep)) scopeSel.value = keep;
-}
+// 正解数（方向ごと・文ごと）
+store.data.correct = store.data.correct || { ja2zh: {}, zh2ja: {} };
+const correctCount = (dir, key) => store.data.correct[dir][key] || 0;
 
 function getDir() { return document.querySelector('input[name="dir"]:checked').value; }
 
-function updateWeakInfo() {
-  buildScopeOptions();
+// 選択中の会話から、出題する文を選ぶ
+function poolForCurrent() {
+  const dir = getDir();
+  const limit = Number($("skipAfter").value);
+  const all = ALL_ITEMS.filter((it) => it.di === currentDlg());
+  const pool = limit > 0 ? all.filter((it) => correctCount(dir, it.key) < limit) : all;
+  return { all, pool, limit };
+}
+
+function updateSetupInfo() {
+  const { all, pool, limit } = poolForCurrent();
+  const skipped = all.length - pool.length;
+  $("countInfo").textContent = pool.length
+    ? `この会話：${all.length}文中 ${pool.length}文を出題` + (skipped ? `（${skipped}文は${limit}回以上正解済み）` : "")
+    : `この会話の${all.length}文はすべて${limit}回以上正解済みです 🎉`;
+  $("startQuiz").disabled = pool.length === 0;
   const w = store.data.weak;
   $("weakInfo").textContent = `苦手リスト：日→中 ${w.ja2zh.length}文 ／ 中→日 ${w.zh2ja.length}文（「できなかった」で追加、「できた」で削除されます）`;
   $("audioOnlyWrap").classList.toggle("hidden", getDir() !== "zh2ja");
 }
-document.querySelectorAll('input[name="dir"]').forEach((r) => r.addEventListener("change", updateWeakInfo));
 
-// 保存されたクイズ設定
-["scope", "count", "shuffle", "audioOnly"].forEach((id) => {
+// 設定の保存と復元
+["rate", "shuffle", "audioOnly", "skipAfter"].forEach((id) => {
   const el = $(id);
+  const v = store.data.settings["q_" + id];
+  if (v !== undefined) { if (el.type === "checkbox") el.checked = v; else el.value = v; }
   el.addEventListener("change", () => {
     store.data.settings["q_" + id] = el.type === "checkbox" ? el.checked : el.value;
     store.save();
+    updateSetupInfo();
   });
 });
-(() => {
-  const s = store.data.settings;
-  if (s.q_dir) { const r = document.querySelector(`input[name="dir"][value="${s.q_dir}"]`); if (r) r.checked = true; }
-  updateWeakInfo();
-  if (s.q_scope && [...scopeSel.options].some((o) => o.value === s.q_scope)) scopeSel.value = s.q_scope;
-  if (s.q_count !== undefined) $("count").value = s.q_count;
-  if (s.q_shuffle !== undefined) $("shuffle").checked = s.q_shuffle;
-  if (s.q_audioOnly !== undefined) $("audioOnly").checked = s.q_audioOnly;
-})();
+if (store.data.settings.q_dir) {
+  const r = document.querySelector(`input[name="dir"][value="${store.data.settings.q_dir}"]`);
+  if (r) r.checked = true;
+}
 document.querySelectorAll('input[name="dir"]').forEach((r) =>
-  r.addEventListener("change", () => { store.data.settings.q_dir = getDir(); store.save(); }));
+  r.addEventListener("change", () => { store.data.settings.q_dir = getDir(); store.save(); updateSetupInfo(); }));
+
+$("resetCount").addEventListener("click", () => {
+  const dir = getDir();
+  ALL_ITEMS.filter((it) => it.di === currentDlg()).forEach((it) => delete store.data.correct[dir][it.key]);
+  store.save();
+  updateSetupInfo();
+});
 
 const quiz = { items: [], idx: 0, right: 0, wrong: [], dir: "ja2zh", audioOnly: false, answered: false };
 
@@ -211,14 +172,15 @@ function shuffle(arr) {
 
 function showQuizPanel(name) {
   ["quizSetup", "quizCard", "quizDone"].forEach((id) => $(id).classList.toggle("hidden", id !== name));
-  window.scrollTo({ top: 0 });
+  lockDlg(name === "quizCard");
+  if (name === "quizSetup") updateSetupInfo();
 }
 
 function startQuiz(items) {
   tts.stop();
   quiz.dir = getDir();
   quiz.audioOnly = quiz.dir === "zh2ja" && $("audioOnly").checked;
-  quiz.items = items;
+  quiz.items = $("shuffle").checked ? shuffle(items) : items;
   quiz.idx = 0;
   quiz.right = 0;
   quiz.wrong = [];
@@ -226,22 +188,13 @@ function startQuiz(items) {
   showQuestion();
 }
 
+// 出題数は、選択中の会話の（出題対象の）文の数で固定
 $("startQuiz").addEventListener("click", () => {
-  const scope = scopeSel.value;
-  let pool;
-  if (scope === "all") pool = ALL_ITEMS;
-  else if (scope === "weak") pool = store.data.weak[getDir()].map((k) => itemByKey[k]).filter(Boolean);
-  else if (scope.startsWith("range-")) {
-    const s = Number(scope.slice(6));
-    pool = ALL_ITEMS.filter((it) => it.di >= s && it.di < s + 10);
-  } else pool = ALL_ITEMS.filter((it) => it.di === Number(scope.slice(4)));
-
-  if (!pool.length) { $("weakInfo").textContent = "⚠ この範囲には出題できる文がありません。"; return; }
-  if ($("shuffle").checked) pool = shuffle(pool);
-  const n = Number($("count").value);
-  if (n > 0) pool = pool.slice(0, n);
-  startQuiz(pool);
+  const { pool } = poolForCurrent();
+  if (pool.length) startQuiz(pool);
 });
+
+selectDlg(currentDlg());
 
 function playQuestionAudio() {
   const it = quiz.items[quiz.idx];
@@ -256,7 +209,7 @@ function showQuestion() {
   $("qProgress").textContent = `${quiz.idx + 1} / ${total}`;
   $("qScore").textContent = `○ ${quiz.right}　× ${quiz.wrong.length}`;
   $("qBar").style.width = `${(quiz.idx / total) * 100}%`;
-  $("qSource").textContent = `会話${it.di + 1}「${DIALOGUES[it.di].title}」 ${it.li + 1}文目`;
+  $("qSource").textContent = `${it.di + 1}話「${DIALOGUES[it.di].title}」 ${it.li + 1}文目　（これまでの正解 ${correctCount(quiz.dir, it.key)}回）`;
 
   const prompt = $("qPrompt");
   $("qPromptPy").textContent = it.py;
@@ -362,6 +315,7 @@ function grade(ok) {
   const pos = weak.indexOf(it.key);
   if (ok) {
     quiz.right++;
+    store.data.correct[quiz.dir][it.key] = correctCount(quiz.dir, it.key) + 1;
     if (pos >= 0) weak.splice(pos, 1);
   } else {
     quiz.wrong.push(it);
@@ -404,15 +358,14 @@ $("qPlayAnswer").addEventListener("click", playQuestionAudio);
 $("qRight").addEventListener("click", () => grade(true));
 $("qWrong").addEventListener("click", () => grade(false));
 $("quitQuiz").addEventListener("click", () => {
-  if (quiz.idx > 0) finishQuiz(); else { tts.stop(); showQuizPanel("quizSetup"); updateWeakInfo(); }
+  if (quiz.idx > 0) finishQuiz(); else { tts.stop(); showQuizPanel("quizSetup"); }
 });
 $("retryWrong").addEventListener("click", () => {
   const items = shuffle(quiz.wrong);
-  quiz.dir = quiz.dir; // 同じ方向で再挑戦
   document.querySelector(`input[name="dir"][value="${quiz.dir}"]`).checked = true;
   startQuiz(items);
 });
-$("backSetup").addEventListener("click", () => { showQuizPanel("quizSetup"); updateWeakInfo(); });
+$("backSetup").addEventListener("click", () => { showQuizPanel("quizSetup"); });
 
 /* --- 音声入力（対応ブラウザのみ） --- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;

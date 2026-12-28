@@ -5,44 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#b23a2f">
   <title>中国語会話トレーニング</title>
-  <meta name="claude:search" content="30の日常会話で中国語を練習するアプリ。会話を中国語音声で聞くリスニング練習と、日本語→中国語・中国語→日本語の翻訳クイズができる。赤を基調にしたスマホ向けの画面で、苦手な文の復習もできる。Chinese conversation listening and translation practice.">
+  <meta name="claude:search" content="30の日常会話で中国語を練習するアプリ。会話を選んでYouTube動画で聞き、日本語→中国語・中国語→日本語の翻訳クイズに答える。赤を基調にしたスマホ向けの1画面で、正解数に応じて覚えた文を出題から外せる。Chinese conversation listening and translation practice.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="app-header">
-    <h1>中国語会話トレーニング</h1>
-    <nav class="tabs" role="tablist">
-      <button class="tab active" data-view="listen" role="tab">🎧 リスニング</button>
-      <button class="tab" data-view="quiz" role="tab">✍️ 翻訳クイズ</button>
-    </nav>
+    <h1>中国語会話</h1>
   </header>
 
   <main>
-    <!-- ===== リスニング ===== -->
-    <section id="view-listen" class="view active">
-      <div class="panel">
-        <div class="row">
-          <button id="prevDlg" class="icon-btn" aria-label="前の会話">◀</button>
-          <select id="dlgSelect" aria-label="会話を選択"></select>
-          <button id="nextDlg" class="icon-btn" aria-label="次の会話">▶</button>
-        </div>
-
-        <a id="ytLink" class="yt-btn" target="_blank" rel="noopener">▶ YouTubeでこの会話を聞く</a>
-        <p class="hint center">その会話の開始位置から YouTube（アプリ／サイト）で再生されます</p>
-
-        <div class="toggles">
-          <label class="check"><input type="checkbox" id="showZh"> 中国語を表示</label>
-          <label class="check"><input type="checkbox" id="showPy"> ピンインを表示</label>
-          <label class="check"><input type="checkbox" id="showJa"> 日本語訳を表示</label>
-        </div>
-        <p class="hint">YouTubeで聞いたあと、ここで会話文を確認できます。隠れている文はタップすると一時的に表示されます。</p>
+    <!-- ===== 会話の選択と YouTube ===== -->
+    <section class="panel top-bar">
+      <div>
+      <div class="dlg-pick">
+        <button id="prevDlg" class="icon-btn" aria-label="前の会話">◀</button>
+        <select id="dlgSelect" aria-label="会話を選択"></select>
+        <button id="nextDlg" class="icon-btn" aria-label="次の会話">▶</button>
       </div>
-
-      <ol id="lines" class="lines"></ol>
+      <p id="dlgTitle" class="dlg-title"></p>
+      </div>
+      <div class="yt-box">
+        <a id="ytLink" class="yt-btn" target="_blank" rel="noopener">▶ YouTubeで聞く</a>
+        <p class="hint center">その会話の開始位置から YouTube（アプリ／サイト）で再生されます</p>
+      </div>
     </section>
 
-    <!-- ===== 翻訳クイズ ===== -->
-    <section id="view-quiz" class="view">
+    <section id="view-quiz">
       <!-- 設定 -->
       <div id="quizSetup" class="panel">
         <h2>出題設定</h2>
@@ -51,19 +39,22 @@
           <label class="radio"><input type="radio" name="dir" value="ja2zh" checked> 日本語 → 中国語</label>
           <label class="radio"><input type="radio" name="dir" value="zh2ja"> 中国語 → 日本語</label>
         </fieldset>
-        <label id="audioOnlyWrap" class="check hidden"><input type="checkbox" id="audioOnly"> 音声だけで出題する（聞き取り問題）</label>
 
-        <label class="block">出題範囲
-          <select id="scope"></select>
-        </label>
-        <label class="block">出題数
-          <select id="count">
-            <option value="10">10問</option>
-            <option value="20" selected>20問</option>
-            <option value="50">50問</option>
-            <option value="0">すべて</option>
-          </select>
-        </label>
+        <div class="setup-box">
+          <label id="audioOnlyWrap" class="check hidden"><input type="checkbox" id="audioOnly"> 音声だけで出題する（聞き取り問題）</label>
+          <label class="block">正解数が
+            <select id="skipAfter">
+              <option value="0">制限なし（すべて出題）</option>
+              <option value="1">1回以上の文は出題しない</option>
+              <option value="2">2回以上の文は出題しない</option>
+              <option value="3" selected>3回以上の文は出題しない</option>
+              <option value="5">5回以上の文は出題しない</option>
+            </select>
+          </label>
+          <p id="countInfo" class="count-info"></p>
+          <button id="resetCount" class="link-btn">この会話の正解数をリセット</button>
+        </div>
+
         <label class="block">読み上げ音声の速度
           <select id="rate">
             <option value="0.6">0.6×（ゆっくり）</option>
@@ -110,7 +101,7 @@
           <div class="answer-box">
             <p class="q-label">正解</p>
             <p id="qAnswer" class="q-answer"></p>
-          <p id="qAnswerPy" class="py"></p>
+            <p id="qAnswerPy" class="py"></p>
             <p id="qAnswerSub" class="q-sub"></p>
             <button id="qPlayAnswer" class="secondary">🔊 中国語を聞く</button>
           </div>
