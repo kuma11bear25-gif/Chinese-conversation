@@ -72,31 +72,30 @@ if ("speechSynthesis" in window) {
   $("ttsWarning").classList.remove("hidden");
 }
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const speechText = (line) => line.tts || line.zh;
 
 /* ================= タブ ================= */
 document.querySelectorAll(".tab").forEach((btn) => {
   btn.addEventListener("click", () => {
     tts.stop();
-    setPlaying(false);
+    ytPause();
     document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === btn));
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + btn.dataset.view));
     if (btn.dataset.view === "quiz") updateWeakInfo();
   });
 });
 
-/* ================= リスニング ================= */
+/* ================= リスニング（YouTube） ================= */
 const dlgSelect = $("dlgSelect");
 DIALOGUES.forEach((d, i) => {
   const o = document.createElement("option");
   o.value = i;
-  o.textContent = `${i + 1}. ${d.title}`;
+  o.textContent = `${i + 1}. ${d.title}（${d.cn}）`;
   dlgSelect.appendChild(o);
 });
 
 // 設定の復元
-const persisted = ["rate", "repeat", "gap", "autoNext", "showZh", "showPy", "showJa"];
+const persisted = ["rate", "ytRate", "loopSeg", "autoNext", "showZh", "showPy", "showJa"];
 persisted.forEach((id) => {
   const el = $(id);
   const v = store.data.settings[id];
@@ -107,11 +106,17 @@ persisted.forEach((id) => {
     store.data.settings[id] = el.type === "checkbox" ? el.checked : el.value;
     store.save();
     if (id.startsWith("show")) renderLines();
+    if (id === "ytRate") applyRate();
   });
 });
-dlgSelect.value = store.data.settings.dlg || 0;
+dlgSelect.value = Math.min(Number(store.data.settings.dlg) || 0, DIALOGUES.length - 1);
 
 function currentDlg() { return Number(dlgSelect.value); }
+
+// 各会話の区間（次の会話の開始までを1区間とする）
+function segment(i) {
+  return { start: DIALOGUES[i].start, end: i + 1 < DIALOGUES.length ? DIALOGUES[i + 1].start : null };
+}
 
 function renderLines() {
   const d = DIALOGUES[currentDlg()];
@@ -124,93 +129,95 @@ function renderLines() {
     const li = document.createElement("li");
     const sp = i % 2 === 0 ? "A" : "B";
     li.className = "line " + sp;
-    li.dataset.idx = i;
     li.innerHTML = `
       <div class="speaker">${sp}</div>
       <div class="line-body">
         <p class="zh ${showZh ? "" : "masked"}"></p>
         <p class="py ${showPy ? "" : "masked"}"></p>
         <p class="ja ${showJa ? "" : "masked"}"></p>
-      </div>
-      <button class="say" aria-label="この文を再生">🔊</button>`;
+      </div>`;
     li.querySelector(".zh").textContent = line.zh;
     li.querySelector(".py").textContent = line.py;
     li.querySelector(".ja").textContent = line.ja;
     li.querySelector(".line-body").addEventListener("click", () => li.classList.toggle("peek"));
-    li.querySelector(".say").addEventListener("click", async () => {
-      tts.stop();
-      setPlaying(false);
-      const my = tts.token;
-      highlight(i);
-      await tts.speak(speechText(line), { rate: Number($("rate").value), speaker: i % 2 });
-      if (my === tts.token) highlight(-1);
-    });
     ol.appendChild(li);
   });
+  $("ytLink").href = `https://www.youtube.com/watch?v=${VIDEO_ID}&t=${d.start}s`;
 }
 
-function highlight(idx) {
-  document.querySelectorAll("#lines .line").forEach((li) => {
-    const on = Number(li.dataset.idx) === idx;
-    li.classList.toggle("playing", on);
-    if (on) li.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  });
+const yt = { player: null, ready: false, failed: false };
+
+function applyRate() {
+  if (yt.ready) yt.player.setPlaybackRate(Number($("ytRate").value));
 }
 
-function setPlaying(on) {
-  $("playAll").disabled = on;
-  $("stopAll").disabled = !on;
+function ytPlaySegment() {
+  if (!yt.ready) return;
+  yt.player.seekTo(segment(currentDlg()).start, true);
+  yt.player.playVideo();
 }
 
-function selectDlg(i) {
-  tts.stop();
-  setPlaying(false);
+function ytPause() {
+  if (yt.ready && yt.player.pauseVideo) yt.player.pauseVideo();
+}
+
+function selectDlg(i, play = false) {
   dlgSelect.value = (i + DIALOGUES.length) % DIALOGUES.length;
   store.data.settings.dlg = dlgSelect.value;
   store.save();
   renderLines();
+  if (!yt.ready) return;
+  if (play) ytPlaySegment();
+  else yt.player.cueVideoById({ videoId: VIDEO_ID, startSeconds: segment(currentDlg()).start });
 }
 
 dlgSelect.addEventListener("change", () => selectDlg(currentDlg()));
 $("prevDlg").addEventListener("click", () => selectDlg(currentDlg() - 1));
 $("nextDlg").addEventListener("click", () => selectDlg(currentDlg() + 1));
+$("playSeg").addEventListener("click", ytPlaySegment);
+$("pauseSeg").addEventListener("click", ytPause);
 
-async function playAll() {
-  tts.stop();
-  const my = tts.token;
-  setPlaying(true);
-  while (true) {
-    const d = DIALOGUES[currentDlg()];
-    for (let i = 0; i < d.lines.length; i++) {
-      const reps = Number($("repeat").value);
-      for (let r = 0; r < reps; r++) {
-        if (my !== tts.token) return;
-        highlight(i);
-        await tts.speak(speechText(d.lines[i]), { rate: Number($("rate").value), speaker: i % 2 });
-        if (my !== tts.token) return;
-        await sleep(Number($("gap").value));
-      }
-    }
-    if (my !== tts.token) return;
-    if (!$("autoNext").checked) break;
-    dlgSelect.value = (currentDlg() + 1) % DIALOGUES.length;
-    store.data.settings.dlg = dlgSelect.value;
-    store.save();
-    renderLines();
-    await sleep(1200);
-  }
-  highlight(-1);
-  setPlaying(false);
+// 区間の終わりを監視して、停止・くり返し・次の会話へ
+setInterval(() => {
+  if (!yt.ready || yt.player.getPlayerState() !== 1) return; // 1 = 再生中
+  const i = currentDlg();
+  const { start, end } = segment(i);
+  const t = yt.player.getCurrentTime();
+  if (end === null || t < end - 0.2) return;
+  if (t > end + 3) return; // 手動で先へ進めた場合は何もしない
+  if ($("loopSeg").checked) yt.player.seekTo(start, true);
+  else if ($("autoNext").checked) selectDlg(i + 1, true);
+  else yt.player.pauseVideo();
+}, 250);
+
+function ytFallback() {
+  if (yt.player || yt.failed) return;
+  yt.failed = true;
+  $("player").outerHTML = `<div class="video-msg"><p>この画面では動画を埋め込めませんでした。<br>
+    下の「YouTubeアプリ／サイトで開く」から再生してください。</p></div>`;
+  ["playSeg", "pauseSeg", "ytRate", "loopSeg", "autoNext"].forEach((id) => ($(id).disabled = true));
 }
 
-$("playAll").addEventListener("click", playAll);
-$("stopAll").addEventListener("click", () => {
-  tts.stop();
-  highlight(-1);
-  setPlaying(false);
-});
+function loadYouTube() {
+  window.onYouTubeIframeAPIReady = () => {
+    yt.player = new YT.Player("player", {
+      videoId: VIDEO_ID,
+      playerVars: { start: segment(currentDlg()).start, rel: 0, playsinline: 1 },
+      events: {
+        onReady: () => { yt.ready = true; },
+        onStateChange: (e) => { if (e.data === 1) applyRate(); },
+      },
+    });
+  };
+  const s = document.createElement("script");
+  s.src = "https://www.youtube.com/iframe_api";
+  s.onerror = ytFallback;
+  document.head.appendChild(s);
+  setTimeout(() => { if (!window.YT || !window.YT.Player) ytFallback(); }, 8000);
+}
 
 renderLines();
+loadYouTube();
 
 /* ================= 翻訳クイズ ================= */
 const ALL_ITEMS = [];

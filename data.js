@@ -1,8 +1,13 @@
 // 会話データ
 // zh: 中国語 / py: ピンイン / ja: 日本語訳 / tts: 読み上げ用テキスト（数字などを読みやすくしたい場合のみ）
+// リスニング用 YouTube 動画（start: 各会話の開始秒）
+const VIDEO_ID = "sg01brBSHVA";
+
 const DIALOGUES = [
   {
     title: "風邪の具合を気遣う",
+    cn: "感冒",
+    start: 5,
     lines: [
       { zh: "小玲，你的感冒怎么样了？", py: "xiǎo líng, nǐ de gǎn mào zěn me yàng le?", ja: "小玲（シャオリン）、風邪の具合はどう？" },
       { zh: "好多了，就是还有点咳嗽。", py: "hǎo duō le, jiù shì hái yǒu diǎn ké sou.", ja: "だいぶ良くなったよ。ただ、まだ少し咳が出るの。" },
@@ -15,6 +20,8 @@ const DIALOGUES = [
   },
   {
     title: "霧が濃い日の外出",
+    cn: "大雾",
+    start: 67,
     lines: [
       { zh: "妈，我出门了。", py: "mā, wǒ chū mén le.", ja: "お母さん、行ってきます。" },
       { zh: "好，今天雾大，开车小心点。", py: "hǎo, jīn tiān wù dà, kāi chē xiǎo xīn diǎn.", ja: "はい。今日は霧が濃いから、運転に気をつけてね。" },
@@ -26,6 +33,8 @@ const DIALOGUES = [
   },
   {
     title: "浦東空港までのタクシー",
+    cn: "打车",
+    start: 122,
     lines: [
       { zh: "师傅，我去上海浦东机场。", py: "shī fu, wǒ qù shàng hǎi pǔ dōng jī chǎng.", ja: "運転手さん、上海浦東空港までお願いします。" },
       { zh: "好的，你手机尾号多少？", py: "hǎo de, nǐ shǒu jī wěi hào duō shǎo?", ja: "はい。携帯番号の下4桁は何番ですか？" },
@@ -38,6 +47,8 @@ const DIALOGUES = [
   },
   {
     title: "レストランでおかわりと小皿",
+    cn: "续饭",
+    start: 184,
     lines: [
       { zh: "你好，米饭还能续一碗吗？", py: "nǐ hǎo, mǐ fàn hái néng xù yì wǎn ma?", ja: "すみません、ご飯をもう一杯おかわりできますか？" },
       { zh: "可以的，稍等一下。", py: "kě yǐ de, shāo děng yí xià.", ja: "できますよ、少々お待ちください。" },
@@ -48,6 +59,8 @@ const DIALOGUES = [
   },
   {
     title: "天気と梅の花・写真",
+    cn: "梅花",
+    start: 229,
     lines: [
       { zh: "今天天气不错啊。", py: "jīn tiān tiān qì bú cuò a.", ja: "今日はいい天気だね。" },
       { zh: "是啊，比前两天暖和多了，感觉春天快到了。", py: "shì a, bǐ qián liǎng tiān nuǎn huo duō le, gǎn jué chūn tiān kuài dào le.", ja: "そうだね。数日前よりずっと暖かいし、もうすぐ春が来る感じ。" },
@@ -58,6 +71,8 @@ const DIALOGUES = [
   },
   {
     title: "春節（旧正月）明けの挨拶",
+    cn: "拜年",
+    start: 280,
     lines: [
       { zh: "小李，新年快乐！", py: "xiǎo lǐ, xīn nián kuài lè!", ja: "李さん、あけましておめでとう！" },
       { zh: "王经理，新年快乐！", py: "wáng jīng lǐ, xīn nián kuài lè!", ja: "王マネージャー、あけましておめでとうございます！" },
@@ -70,6 +85,8 @@ const DIALOGUES = [
   },
   {
     title: "正月太りとジム",
+    cn: "运动",
+    start: 329,
     lines: [
       { zh: "小林，几天不见，你好像圆了一点。", py: "xiǎo lín, jǐ tiān bú jiàn, nǐ hǎo xiàng yuán le yì diǎn.", ja: "林さん、数日会わないうちに、ちょっと丸くなったみたいね。" },
       { zh: "可不是嘛，春节吃太多了。", py: "kě bú shì ma, chūn jié chī tài duō le.", ja: "そうなのよ、春節に食べすぎちゃって。" },
@@ -81,6 +98,8 @@ const DIALOGUES = [
   },
   {
     title: "新しくできたスーパー",
+    cn: "新超市",
+    start: 395,
     lines: [
       { zh: "家附近新开了一家超市。", py: "jiā fù jìn xīn kāi le yì jiā chāo shì.", ja: "家の近くに新しいスーパーができたよ。" },
       { zh: "我也看见了，商场门口全是广告。", py: "wǒ yě kàn jiàn le, shāng chǎng mén kǒu quán shì guǎng gào.", ja: "私も見た。ショッピングモールの入り口が広告だらけだった。" },
@@ -92,6 +111,8 @@ const DIALOGUES = [
   },
   {
     title: "酸っぱいみかん",
+    cn: "橘子",
+    start: 448,
     lines: [
       { zh: "这橘子好酸啊！", py: "zhè jú zi hǎo suān a!", ja: "このみかん、すごく酸っぱい！" },
       { zh: "我买的，老板说很甜啊。", py: "wǒ mǎi de, lǎo bǎn shuō hěn tián a.", ja: "私が買ったんだけど、お店の人はすごく甘いって言ってたよ。" },
@@ -103,6 +124,8 @@ const DIALOGUES = [
   },
   {
     title: "ひまわりの種の値引き交渉",
+    cn: "瓜子",
+    start: 509,
     lines: [
       { zh: "老板，这个瓜子怎么卖？", py: "lǎo bǎn, zhè ge guā zǐ zěn me mài?", ja: "すみません、このひまわりの種はいくらですか？" },
       { zh: "左边的18一斤，右边的15一斤。", py: "zuǒ biān de shí bā yì jīn, yòu biān de shí wǔ yì jīn.", ja: "左のは1斤18元、右のは1斤15元です。" },
@@ -115,6 +138,8 @@ const DIALOGUES = [
   },
   {
     title: "スマホの待ち受け（子猫）",
+    cn: "猫咪",
+    start: 569,
     lines: [
       { zh: "哇，你的手机（屏保）好可爱！", py: "wā, nǐ de shǒu jī (píng bǎo) hǎo kě ài!", ja: "わあ、あなたのスマホ（の待ち受け）かわいい！" },
       { zh: "是我们家的猫咪。", py: "shì wǒ men jiā de māo mī.", ja: "うちの猫なの。" },
@@ -126,6 +151,8 @@ const DIALOGUES = [
   },
   {
     title: "交通事故による渋滞",
+    cn: "堵车",
+    start: 622,
     lines: [
       { zh: "怎么今天这条路车这么多啊？", py: "zěn me jīn tiān zhè tiáo lù chē zhè me duō a?", ja: "今日はどうしてこの道、こんなに車が多いの？" },
       { zh: "好像前面出交通事故了。", py: "hǎo xiàng qián miàn chū jiāo tōng shì gù le.", ja: "この先で交通事故があったみたい。" },
@@ -137,6 +164,8 @@ const DIALOGUES = [
   },
   {
     title: "トイレとエレベーターの場所",
+    cn: "洗手间",
+    start: 670,
     lines: [
       { zh: "你好，请问这个商场的洗手间在哪里？", py: "nǐ hǎo, qǐng wèn zhè ge shāng chǎng de xǐ shǒu jiān zài nǎ li?", ja: "すみません、このショッピングモールのお手洗いはどこですか？" },
       { zh: "这里是二楼，只有女厕所，男厕所要去三楼。", py: "zhè li shì èr lóu, zhǐ yǒu nǚ cè suǒ, nán cè suǒ yào qù sān lóu.", ja: "ここは2階で、女性用トイレしかありません。男性用は3階です。" },
@@ -147,6 +176,8 @@ const DIALOGUES = [
   },
   {
     title: "来ない料理のキャンセル",
+    cn: "退菜",
+    start: 724,
     lines: [
       { zh: "服务员，我们有个菜一直没上。", py: "fú wù yuán, wǒ men yǒu gè cài yì zhí méi shàng.", ja: "すみません、料理が一品ずっと来ないんですが。" },
       { zh: "不好意思，我帮您催一下。", py: "bù hǎo yì si, wǒ bāng nín cuī yí xià.", ja: "申し訳ありません、催促してまいります。" },
@@ -159,6 +190,8 @@ const DIALOGUES = [
   },
   {
     title: "面接での希望給与",
+    cn: "面试",
+    start: 784,
     lines: [
       { zh: "聊了这么多，您对我们公司印象怎么样？", py: "liáo le zhè me duō, nín duì wǒ men gōng sī yìn xiàng zěn me yàng?", ja: "いろいろお話ししましたが、当社の印象はいかがですか？" },
       { zh: "我觉得都挺好的。", py: "wǒ jué de dōu tǐng hǎo de.", ja: "どれもとても良いと思います。" },
@@ -170,6 +203,8 @@ const DIALOGUES = [
   },
   {
     title: "切符の紛失",
+    cn: "车票",
+    start: 842,
     lines: [
       { zh: "哎呀，我的车票找不到了。", py: "āi yā, wǒ de chē piào zhǎo bu dào le.", ja: "しまった、切符が見つからない。" },
       { zh: "你再看看，包里没有吗？", py: "nǐ zài kàn kàn, bāo lǐ méi yǒu ma?", ja: "もう一度見てみて。カバンの中にない？" },
@@ -181,6 +216,8 @@ const DIALOGUES = [
   },
   {
     title: "食事の好み",
+    cn: "口味",
+    start: 900,
     lines: [
       { zh: "你怎么就吃这么点啊？", py: "nǐ zěn me jiù chī zhè me diǎn a?", ja: "どうしてそれだけしか食べないの？" },
       { zh: "我本来也没怎么饿。", py: "wǒ běn lái yě méi zěn me è.", ja: "もともとあまりお腹が空いていなかったの。" },
@@ -192,6 +229,8 @@ const DIALOGUES = [
   },
   {
     title: "息子の清華大学合格",
+    cn: "清华",
+    start: 955,
     lines: [
       { zh: "赵经理，怎么看你今天这么高兴？", py: "zhào jīng lǐ, zěn me kàn nǐ jīn tiān zhè me gāo xìng?", ja: "趙マネージャー、今日はどうしてそんなにうれしそうなんですか？" },
       { zh: "这么明显吗？", py: "zhè me míng xiǎn ma?", ja: "そんなに分かりやすい？" },
@@ -204,6 +243,8 @@ const DIALOGUES = [
   },
   {
     title: "顧客資料の紛失",
+    cn: "资料",
+    start: 1023,
     lines: [
       { zh: "完蛋了，我打印的资料不见了。", py: "wán dàn le, wǒ dǎ yìn de zī liào bú jiàn le.", ja: "終わった……印刷した資料がなくなった。" },
       { zh: "这有啥的，你再打印一份。", py: "zhè yǒu shá de, nǐ zài dǎ yìn yí fèn.", ja: "そんなの大したことないよ。もう一部印刷すれば。" },
@@ -217,6 +258,8 @@ const DIALOGUES = [
   },
   {
     title: "結婚記念日のお出かけ",
+    cn: "纪念日",
+    start: 1091,
     lines: [
       { zh: "小玲，怎么今天打扮得这么漂亮？要去约会啊？", py: "xiǎo líng, zěn me jīn tiān dǎ ban de zhè me piào liang? yào qù yuē huì a?", ja: "小玲、今日はどうしてそんなにおしゃれしてるの？デート？" },
       { zh: "今天结婚纪念日，晚上在外面吃。", py: "jīn tiān jié hūn jì niàn rì, wǎn shàng zài wài miàn chī.", ja: "今日は結婚記念日で、夜は外食するの。" },
@@ -227,6 +270,8 @@ const DIALOGUES = [
   },
   {
     title: "契約書へのサイン依頼",
+    cn: "签字",
+    start: 1152,
     lines: [
       { zh: "小沈呀，这个文件麻烦你找老板签下字。", py: "xiǎo shěn ya, zhè ge wén jiàn má fan nǐ zhǎo lǎo bǎn qiān xià zì.", ja: "沈さん、この書類、社長にサインしてもらってくれる？" },
       { zh: "好的。老板现在在开会，可能要下午了。", py: "hǎo de. lǎo bǎn xiàn zài zài kāi huì, kě néng yào xià wǔ le.", ja: "わかりました。社長は今会議中なので、午後になるかもしれません。" },
@@ -238,6 +283,8 @@ const DIALOGUES = [
   },
   {
     title: "飲み物の買い出し",
+    cn: "买水",
+    start: 1204,
     lines: [
       { zh: "太热了，我去商店买瓶水，你要吗？", py: "tài rè le, wǒ qù shāng diàn mǎi píng shuǐ, nǐ yào ma?", ja: "暑すぎる。店で水を買ってくるけど、いる？" },
       { zh: "给我来一瓶。", py: "gěi wǒ lái yì píng.", ja: "一本ちょうだい。" },
@@ -250,6 +297,8 @@ const DIALOGUES = [
   },
   {
     title: "家賃の支払いと値上げ",
+    cn: "房租",
+    start: 1262,
     lines: [
       { zh: "哎，这个月的房租你还没交哦。", py: "āi, zhè ge yuè de fáng zū nǐ hái méi jiāo ò.", ja: "ねえ、今月の家賃をまだ払っていないよ。" },
       { zh: "不好意思，我一会儿就转给你。", py: "bù hǎo yì si, wǒ yí huìr jiù zhuǎn gěi nǐ.", ja: "すみません、すぐに振り込みます。" },
@@ -261,6 +310,8 @@ const DIALOGUES = [
   },
   {
     title: "出張中の課長への確認",
+    cn: "出差",
+    start: 1333,
     lines: [
       { zh: "请问刘科长在吗？", py: "qǐng wèn liú kē zhǎng zài ma?", ja: "すみません、劉課長はいらっしゃいますか？" },
       { zh: "他这几天出差了，你找他什么事？", py: "tā zhè jǐ tiān chū chāi le, nǐ zhǎo tā shén me shì?", ja: "ここ数日出張中です。どんなご用件ですか？" },
@@ -272,6 +323,8 @@ const DIALOGUES = [
   },
   {
     title: "近所のおばさんとの再会",
+    cn: "好久不见",
+    start: 1392,
     lines: [
       { zh: "张阿姨，好久不见了！", py: "zhāng ā yí, hǎo jiǔ bú jiàn le!", ja: "張おばさん、お久しぶりです！" },
       { zh: "明明回来了！你好久没回来这边了吧？", py: "míng míng huí lái le! nǐ hǎo jiǔ méi huí lái zhè biān le ba?", ja: "明明（ミンミン）、帰ってきたのね！こっちにはずいぶん帰ってなかったでしょう？" },
@@ -283,6 +336,8 @@ const DIALOGUES = [
   },
   {
     title: "発注書の確認",
+    cn: "订货单",
+    start: 1451,
     lines: [
       { zh: "王小姐你好，订货单我们收到了。", py: "wáng xiǎo jiě nǐ hǎo, dìng huò dān wǒ men shōu dào le.", ja: "王さん、こんにちは。発注書を受け取りました。" },
       { zh: "好的，后续就拜托你们了。", py: "hǎo de, hòu xù jiù bài tuō nǐ men le.", ja: "はい、この後はよろしくお願いします。" },
@@ -294,6 +349,8 @@ const DIALOGUES = [
   },
   {
     title: "観光地の高い物価",
+    cn: "景区",
+    start: 1509,
     lines: [
       { zh: "旅游景区的东西都好贵啊！", py: "lǚ yóu jǐng qū de dōng xi dōu hǎo guì a!", ja: "観光地のものはどれも高いね！" },
       { zh: "那当然了，矿泉水都得卖你三元。", py: "nà dāng rán le, kuàng quán shuǐ dōu děi mài nǐ sān yuán.", ja: "そりゃそうだよ。ミネラルウォーターでさえ3元もするんだから。" },
@@ -305,6 +362,8 @@ const DIALOGUES = [
   },
   {
     title: "ゴルフの誘い",
+    cn: "高尔夫",
+    start: 1579,
     lines: [
       { zh: "我最近迷上了打高尔夫，附近哪里有高尔夫球场啊？", py: "wǒ zuì jìn mí shàng le dǎ gāo ěr fū, fù jìn nǎ li yǒu gāo ěr fū qiú chǎng a?", ja: "最近ゴルフにハマってるんだけど、近くにゴルフ場ってある？" },
       { zh: "我知道哪里有，你感兴趣下次我们一起。", py: "wǒ zhī dào nǎ li yǒu, nǐ gǎn xìng qù xià cì wǒ men yì qǐ.", ja: "知ってるよ。興味があるなら、今度一緒に行こう。" },
@@ -316,6 +375,8 @@ const DIALOGUES = [
   },
   {
     title: "充電器の貸し借り",
+    cn: "充电器",
+    start: 1639,
     lines: [
       { zh: "这个是你的充电器吗？", py: "zhè ge shì nǐ de chōng diàn qì ma?", ja: "これ、あなたの充電器？" },
       { zh: "是我的，怎么了？", py: "shì wǒ de, zěn me le?", ja: "私のだけど、どうしたの？" },
@@ -327,6 +388,8 @@ const DIALOGUES = [
   },
   {
     title: "スーパーのお菓子コーナー",
+    cn: "零食",
+    start: 1691,
     lines: [
       { zh: "好了，需要的东西都买好了。", py: "hǎo le, xū yào de dōng xi dōu mǎi hǎo le.", ja: "よし、必要なものは全部買ったね。" },
       { zh: "我想去逛一下零食区。", py: "wǒ xiǎng qù guàng yí xià líng shí qū.", ja: "お菓子コーナーをちょっと見たいな。" },

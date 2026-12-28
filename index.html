@@ -27,44 +27,35 @@
           <button id="nextDlg" class="icon-btn" aria-label="次の会話">▶</button>
         </div>
 
+        <div class="video-wrap">
+          <div id="player"></div>
+        </div>
+
         <div class="row play-row">
-          <button id="playAll" class="primary big">▶ 通しで再生</button>
-          <button id="stopAll" class="secondary big" disabled>■ 停止</button>
+          <button id="playSeg" class="primary big">▶ 最初から再生</button>
+          <button id="pauseSeg" class="secondary big">⏸ 一時停止</button>
         </div>
 
         <div class="settings">
-          <label>速度
-            <select id="rate">
-              <option value="0.6">0.6×（ゆっくり）</option>
-              <option value="0.8" selected>0.8×</option>
-              <option value="1">1.0×（標準）</option>
-              <option value="1.2">1.2×</option>
+          <label>再生速度
+            <select id="ytRate">
+              <option value="0.5">0.5×（かなりゆっくり）</option>
+              <option value="0.75">0.75×（ゆっくり）</option>
+              <option value="1" selected>1.0×（標準）</option>
+              <option value="1.25">1.25×</option>
             </select>
           </label>
-          <label>各文の回数
-            <select id="repeat">
-              <option value="1" selected>1回</option>
-              <option value="2">2回</option>
-              <option value="3">3回</option>
-            </select>
-          </label>
-          <label>文の間隔
-            <select id="gap">
-              <option value="600">短い</option>
-              <option value="1500" selected>普通</option>
-              <option value="3000">長い（シャドーイング用）</option>
-              <option value="5000">とても長い（リピート用）</option>
-            </select>
-          </label>
+          <label class="check"><input type="checkbox" id="loopSeg"> この会話をくり返す</label>
           <label class="check"><input type="checkbox" id="autoNext"> 次の会話へ続けて再生</label>
         </div>
+        <p class="hint"><a id="ytLink" target="_blank" rel="noopener">YouTubeアプリ／サイトで開く ↗</a></p>
 
         <div class="toggles">
           <label class="check"><input type="checkbox" id="showZh"> 中国語を表示</label>
           <label class="check"><input type="checkbox" id="showPy"> ピンインを表示</label>
           <label class="check"><input type="checkbox" id="showJa"> 日本語訳を表示</label>
         </div>
-        <p class="hint">隠れている文はタップすると一時的に表示されます。まずは文字を見ずに聞き取ってみましょう。</p>
+        <p class="hint">動画を見ながら会話文を確認できます。隠れている文はタップすると一時的に表示されます。</p>
       </div>
 
       <ol id="lines" class="lines"></ol>
@@ -91,6 +82,13 @@
             <option value="20" selected>20問</option>
             <option value="50">50問</option>
             <option value="0">すべて</option>
+          </select>
+        </label>
+        <label class="block">読み上げ音声の速度
+          <select id="rate">
+            <option value="0.6">0.6×（ゆっくり）</option>
+            <option value="0.8" selected>0.8×</option>
+            <option value="1">1.0×（標準）</option>
           </select>
         </label>
         <label class="check"><input type="checkbox" id="shuffle" checked> ランダムな順番で出題</label>
