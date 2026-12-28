@@ -89,7 +89,7 @@ const dlgSelect = $("dlgSelect");
 DIALOGUES.forEach((d, i) => {
   const o = document.createElement("option");
   o.value = i;
-  o.textContent = `${i + 1}. ${d.title}（${d.cn}）`;
+  o.textContent = `${i + 1}. ${d.title}`;
   dlgSelect.appendChild(o);
 });
 
