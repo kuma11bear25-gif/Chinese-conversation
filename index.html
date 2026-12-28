@@ -27,35 +27,15 @@
           <button id="nextDlg" class="icon-btn" aria-label="次の会話">▶</button>
         </div>
 
-        <div class="video-wrap">
-          <div id="player"></div>
-        </div>
-
-        <div class="row play-row">
-          <button id="playSeg" class="primary big">▶ 最初から再生</button>
-          <button id="pauseSeg" class="secondary big">⏸ 一時停止</button>
-        </div>
-
-        <div class="settings">
-          <label>再生速度
-            <select id="ytRate">
-              <option value="0.5">0.5×（かなりゆっくり）</option>
-              <option value="0.75">0.75×（ゆっくり）</option>
-              <option value="1" selected>1.0×（標準）</option>
-              <option value="1.25">1.25×</option>
-            </select>
-          </label>
-          <label class="check"><input type="checkbox" id="loopSeg"> この会話をくり返す</label>
-          <label class="check"><input type="checkbox" id="autoNext"> 次の会話へ続けて再生</label>
-        </div>
-        <p class="hint"><a id="ytLink" target="_blank" rel="noopener">YouTubeアプリ／サイトで開く ↗</a></p>
+        <a id="ytLink" class="yt-btn" target="_blank" rel="noopener">▶ YouTubeでこの会話を聞く</a>
+        <p class="hint center">その会話の開始位置から YouTube（アプリ／サイト）で再生されます</p>
 
         <div class="toggles">
           <label class="check"><input type="checkbox" id="showZh"> 中国語を表示</label>
           <label class="check"><input type="checkbox" id="showPy"> ピンインを表示</label>
           <label class="check"><input type="checkbox" id="showJa"> 日本語訳を表示</label>
         </div>
-        <p class="hint">動画を見ながら会話文を確認できます。隠れている文はタップすると一時的に表示されます。</p>
+        <p class="hint">YouTubeで聞いたあと、ここで会話文を確認できます。隠れている文はタップすると一時的に表示されます。</p>
       </div>
 
       <ol id="lines" class="lines"></ol>
